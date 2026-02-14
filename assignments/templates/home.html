@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assignment Submission</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+        .card {
+            border-radius: 15px;
+        }
+        .btn-primary {
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4">
+
+        <h2 class="text-center mb-4">Assignment Submission System</h2>
+
+        {% if not username %}
+        <!-- Username Form -->
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="set_name">
+            <div class="mb-3">
+                <label class="form-label">Enter Your Name</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Continue</button>
+        </form>
+
+        {% else %}
+        <div class="alert alert-success">
+            Logged in as <strong>{{ username }}</strong>
+        </div>
+
+        <!-- Assignment Form -->
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="submit_assignment">
+
+            <div class="mb-3">
+                <label>Title</label>
+                <input type="text" name="title" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Description</label>
+                <textarea name="description" class="form-control" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Upload Document</label>
+                <input type="file" name="document" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Submit Assignment
+            </button>
+        </form>
+        {% endif %}
+
+    </div>
+
+    <!-- Assignment List -->
+    <div class="card shadow p-4 mt-4">
+        <h4 class="mb-3">Submitted Assignments</h4>
+
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Student</th>
+                    <th>Title</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in assignments %}
+                <tr>
+                    <td>{{ a.student_name }}</td>
+                    <td>{{ a.title }}</td>
+                    <td>
+                        <a href="{{ a.document.url }}" class="btn btn-sm btn-success">
+                            Download
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">No submissions yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Small jQuery effect
+    $(document).ready(function(){
+        $("table").hide().fadeIn(1000);
+    });
+</script>
+
+</body>
+</html>
